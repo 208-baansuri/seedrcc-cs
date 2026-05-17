@@ -1,0 +1,7 @@
+# C# / .NET
+/src/**/bin/
+/src/**/obj/
+.vs/
+.vscode/
+*.user
+*.suo
