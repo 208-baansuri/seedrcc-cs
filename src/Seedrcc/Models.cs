@@ -129,10 +129,11 @@ public sealed record Torrent : SeedrModel
     public string Hash { get; init; } = string.Empty;
 
     /// <summary>
-    /// Gets the Progress value.
+    /// Gets the Progress value.``
     /// </summary>
     [JsonPropertyName("progress")]
-    public string Progress { get; init; } = string.Empty;
+    [JsonNumberHandling(JsonNumberHandling.AllowReadingFromString)]
+    public double Progress { get; init; }
 
     /// <summary>
     /// Gets the LastUpdate value.
