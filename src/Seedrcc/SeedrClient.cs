@@ -550,7 +550,7 @@ public sealed class SeedrClient : SeedrClientBase
         return (fileBytes, string.IsNullOrWhiteSpace(fileName) ? "upload.torrent" : fileName);
     }
 
-    private static MultipartFormDataContent CreateTorrentUploadContent(AddTorrentPayload payload, byte[] torrentBytes, string torrentFileName)
+    private static MultipartFormDataContent CreateTorrentUploadContent(AddTorrentPayload payload, byte[] torrentBytes)
     {
         var content = new MultipartFormDataContent
         {
@@ -569,7 +569,7 @@ public sealed class SeedrClient : SeedrClientBase
 
         var fileContent = new ByteArrayContent(torrentBytes);
         fileContent.Headers.ContentType = new MediaTypeHeaderValue("application/x-bittorrent");
-        content.Add(fileContent, "torrent_file", torrentFileName);
+        content.Add(fileContent, "torrent_file");
         return content;
     }
 
@@ -609,11 +609,11 @@ public sealed class SeedrClient : SeedrClientBase
     /// <summary>
     /// Adds a torrent to the seedr account for downloading.
     /// </summary>
-    public async Task<AddTorrentResult> AddTorrentAsync(string? magnetLink = null, string? torrentFile = null, string? wishlistId = null, string folderId = "0")
+    public async Task<AddTorrentResult> AddTorrentAsync(string? magnetLink = null, string? torrentFile = null, string? wishlistId = null, string folderId = "0", byte[]? torrentBytes = null)
     {
-        if (string.IsNullOrWhiteSpace(magnetLink) && string.IsNullOrWhiteSpace(torrentFile) && string.IsNullOrWhiteSpace(wishlistId))
+        if (string.IsNullOrWhiteSpace(magnetLink) && string.IsNullOrWhiteSpace(torrentFile) && string.IsNullOrWhiteSpace(wishlistId) && torrentBytes is null)
         {
-            throw new ArgumentException("At least one of magnetLink, torrentFile, or wishlistId must be provided.", nameof(magnetLink));
+            throw new ArgumentException("At least one of magnetLink, torrentFile, wishlistId, or torrentBytes must be provided.", nameof(magnetLink));
         }
 
         var payload = new AddTorrentPayload
@@ -623,13 +623,23 @@ public sealed class SeedrClient : SeedrClientBase
             FolderId = folderId,
         };
 
+        byte[]? tBytes = null;
         if (!string.IsNullOrWhiteSpace(torrentFile))
         {
-            var (torrentBytes, torrentName) = await ReadTorrentFileAsync(torrentFile).ConfigureAwait(false);
+            tBytes = (await ReadTorrentFileAsync(torrentFile).ConfigureAwait(false)).Bytes;
+        }
+        else if (torrentBytes is not null)
+        {
+            tBytes = torrentBytes;
+        }
+
+
+        if (tBytes is not null)
+        {
             return await ExecuteApiRequestAsync<AddTorrentResult>(
                 HttpMethod.Post,
                 "add_torrent",
-                contentFactory: () => CreateTorrentUploadContent(payload, torrentBytes, torrentName)).ConfigureAwait(false);
+                contentFactory: () => CreateTorrentUploadContent(payload, tBytes)).ConfigureAwait(false);
         }
         var form = new Dictionary<string, string>
         {
