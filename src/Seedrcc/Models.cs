@@ -200,7 +200,8 @@ public sealed record Torrent : SeedrModel
     /// Gets the Warnings value.
     /// </summary>
     [JsonPropertyName("warnings")]
-    public string? Warnings { get; init; }
+    [JsonConverter(typeof(SeedrStringListConverter))]
+    public List<string>? Warnings { get; init; }
 
     /// <summary>
     /// Gets the Stopped value.
