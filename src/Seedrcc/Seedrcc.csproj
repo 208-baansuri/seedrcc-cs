@@ -5,6 +5,9 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <PackageId>Seedrcc</PackageId>
+    <Authors>208.baansuri</Authors>
+    <RepositoryType>git</RepositoryType>
   </PropertyGroup>
 
 </Project>

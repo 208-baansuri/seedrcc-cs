@@ -1,0 +1,50 @@
+name: Publish release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+  packages: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Restore
+        run: dotnet restore --configfile nuget.config src/Seedrcc/Seedrcc.csproj
+
+      - name: Pack
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          dotnet pack src/Seedrcc/Seedrcc.csproj \
+            -c Release \
+            -o artifacts \
+            -p:Version="$VERSION" \
+            -p:RepositoryUrl="${{ github.server_url }}/${{ github.repository }}" \
+            -p:PublishRepositoryUrl=true \
+            -p:ContinuousIntegrationBuild=true
+
+      - name: Publish NuGet package
+        run: |
+          PACKAGE_PATH="artifacts/Seedrcc.${GITHUB_REF_NAME#v}.nupkg"
+          dotnet nuget push "$PACKAGE_PATH" \
+            --source github \
+            --api-key "${{ secrets.GITHUB_TOKEN }}" \
+            --skip-duplicate
+
+      - name: Create GitHub release
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
