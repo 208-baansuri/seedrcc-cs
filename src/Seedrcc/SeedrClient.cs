@@ -401,6 +401,30 @@ public sealed class SeedrClient : SeedrClientBase
                 throw new AuthenticationException("Authentication failed.", response);
             }
 
+            if (response.StatusCode == System.Net.HttpStatusCode.RequestEntityTooLarge)
+            {
+                try
+                {
+                    using var doc413 = JsonDocument.Parse(body);
+                    if (doc413.RootElement.TryGetProperty("reason_phrase", out var reasonProp))
+                    {
+                        var reason = reasonProp.GetString();
+                        if (reason is not null && reason.StartsWith("not_enough_space", StringComparison.OrdinalIgnoreCase))
+                        {
+                            throw new NotEnoughStorageException(response);
+                        }
+                        if (reason is not null && reason.StartsWith("queue_full", StringComparison.OrdinalIgnoreCase))
+                        {
+                            throw new QueueFullException(response);
+                        }
+                    }
+                }
+                catch (JsonException)
+                {
+                    // body is not JSON; fall through to generic ApiException
+                }
+            }
+
             throw new ApiException("API request failed.", response);
         }
 

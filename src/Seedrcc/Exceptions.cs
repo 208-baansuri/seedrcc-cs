@@ -141,6 +141,50 @@ public sealed class AuthenticationException : SeedrException
 }
 
 /// <summary>
+/// Thrown when a torrent cannot be added because the account has no free storage space.
+/// Seedr automatically adds the torrent to the wishlist.
+/// </summary>
+public sealed class NotEnoughStorageException : SeedrException
+{
+    /// <summary>
+    /// Gets the HTTP response that caused the exception, if available.
+    /// </summary>
+    public HttpResponseMessage? Response { get; }
+
+    /// <summary>
+    /// Initializes a new instance of the <see cref="NotEnoughStorageException"/> class.
+    /// </summary>
+    /// <param name="response">HTTP response associated with the error.</param>
+    public NotEnoughStorageException(HttpResponseMessage? response = null)
+        : base("Not enough storage space to add the torrent. The torrent has been added to the wishlist.")
+    {
+        Response = response;
+    }
+}
+
+/// <summary>
+/// Thrown when a torrent cannot be added because another torrent is already downloading (queue is full).
+/// Seedr automatically adds the torrent to the wishlist.
+/// </summary>
+public sealed class QueueFullException : SeedrException
+{
+    /// <summary>
+    /// Gets the HTTP response that caused the exception, if available.
+    /// </summary>
+    public HttpResponseMessage? Response { get; }
+
+    /// <summary>
+    /// Initializes a new instance of the <see cref="QueueFullException"/> class.
+    /// </summary>
+    /// <param name="response">HTTP response associated with the error.</param>
+    public QueueFullException(HttpResponseMessage? response = null)
+        : base("The download queue is full. The torrent has been added to the wishlist.")
+    {
+        Response = response;
+    }
+}
+
+/// <summary>
 /// Represents a structured API error returned by Seedr endpoints.
 /// </summary>
 public sealed class ApiException : SeedrException
